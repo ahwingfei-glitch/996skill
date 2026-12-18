@@ -38,6 +38,11 @@ description: >-
 6. **客户端安全边界与引擎已知坑**：
    - 客户端 `GUILayout` 仅负责展示，所有扣费/发奖/条件校验必须在服务端 `handlerequest` 中二次验证。
    - 背包变更事件名引擎拼写为 `LUA_EVENT_BAG_ITEM_CAHNGE`（`CAHNGE`）；`SL:JsonEncode` / `SL:JsonDecode` 默认过滤下划线与关键字，自定义 JSON 需传 `isfilter = false`。
+7. **实服调优必做三项预检（防白忙活）**：
+   - 改爆率前先查 `Mir200\!Setup.txt` 的 `MonItemMode`（`1`=走 `Envir\MonItems\*.txt`，改 `cfg_monitems.xls` 不会生效！）。
+   - 给 GM 发测试/热重载命令前先查 `Mir200\Command.ini`（线上服常把 `@make`/`@ReloadNpc`/`@Mob` 改成中文或简写）。
+   - 改脚本前先确认该服是纯 Lua 服还是 **TXT 主体 + `LuaFunc-0.lua`/`LuaCond-0.lua` 混合服**。
+   - 批量修改 `Envir\Data\cfg_*.xls` 时必须先备份，且保持 `.xls`（Excel 97-2003）格式，优先使用内置工具 [xls_tool.py](./scripts/xls_tool.py)。
 
 ---
 
@@ -45,9 +50,10 @@ description: >-
 
 接到 GM 需求后，先根据任务类型读取对应的参考手册与模板，再给出完整、可直接粘贴使用的配置与脚本：
 
-| GM 任务类型 | 必读参考手册 | 参考示例 / 模板 |
+| GM 任务类型 | 必读参考手册 | 参考示例 / 工具 |
 |---|---|---|
 | 目录架构、前后端同步、M2 热重载 | [architecture-and-tables.md](./references/architecture-and-tables.md) | [gm_tables_cheatsheet.md](./examples/gm_tables_cheatsheet.md) |
+| M2 `!Setup.txt` 参数、TXT+Lua 混合架构、批量改 `.xls` | [m2-setup-and-hybrid.md](./references/m2-setup-and-hybrid.md) | [xls_tool.py](./scripts/xls_tool.py) |
 | 设置怪物属性、刷怪点、TXT/表格爆率 | [monster-and-drops.md](./references/monster-and-drops.md) | [drop_table_examples.txt](./examples/drop_table_examples.txt) |
 | 创建装备、道具、货币、套装、小极品、回收、商城 | [equipment-and-items.md](./references/equipment-and-items.md) | [gm_tables_cheatsheet.md](./examples/gm_tables_cheatsheet.md) |
 | 编写 Lua NPC 脚本、商店、SUI 界面、客户端新框架面板 | [npc-and-ui.md](./references/npc-and-ui.md) | [npc_teleporter_and_shop.lua](./examples/npc_teleporter_and_shop.lua)<br>[custom_panel_cs_pair.lua](./examples/custom_panel_cs_pair.lua) |

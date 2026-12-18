@@ -50,11 +50,14 @@ flowchart LR
 ├── README.md                          # 项目说明与安装指南
 ├── references/                        # 分主题深度技术手册（Progressive Disclosure）
 │   ├── architecture-and-tables.md     # 前后端目录、全量55张表索引、M2设置与热重载
+│   ├── m2-setup-and-hybrid.md         # !Setup.txt 参数速查、TXT+Lua混合架构与批量改表规范
 │   ├── monster-and-drops.md           # 怪物表、刷怪表、表格/TXT爆率与怪物 Lua API
 │   ├── equipment-and-items.md         # 装备/道具/属性/套装/小极品/回收/商城与物品 API
 │   ├── npc-and-ui.md                  # NPC 表、Lua NPC/商店、SUI、客户端 GUILayout 联动
 │   ├── quest-and-maps.md              # 新任务系统、地图参数、传送门、安全区与镜像副本
 │   └── lua-api-and-variables.md       # 触发器、定时器、变量周期表、Buff/邮件/红点/跨服/GM命令
+├── scripts/                           # 可执行辅助工具
+│   └── xls_tool.py                    # cfg_*.xls 结构解析、搜索、红线校验与自动备份改表工具
 └── examples/                          # 开箱即用的脚本与配置模板
     ├── npc_teleporter_and_shop.lua    # 地图传送 + 商店 NPC 完整 Lua 模板
     ├── quest_kill_monster.lua         # 击杀怪物任务完整前后端流程模板
