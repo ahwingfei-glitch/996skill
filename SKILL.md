@@ -38,10 +38,13 @@ description: >-
 6. **客户端安全边界与引擎已知坑**：
    - 客户端 `GUILayout` 仅负责展示，所有扣费/发奖/条件校验必须在服务端 `handlerequest` 中二次验证。
    - 背包变更事件名引擎拼写为 `LUA_EVENT_BAG_ITEM_CAHNGE`（`CAHNGE`）；`SL:JsonEncode` / `SL:JsonDecode` 默认过滤下划线与关键字，自定义 JSON 需传 `isfilter = false`。
-7. **实服调优必做三项预检（防白忙活）**：
+7. **实服调优必做三项预检与 TXT 避坑红线（防白忙活）**：
    - 改爆率前先查 `Mir200\!Setup.txt` 的 `MonItemMode`（`1`=走 `Envir\MonItems\*.txt`，改 `cfg_monitems.xls` 不会生效！）。
    - 给 GM 发测试/热重载命令前先查 `Mir200\Command.ini`（线上服常把 `@make`/`@ReloadNpc`/`@Mob` 改成中文或简写）。
    - 改脚本前先确认该服是纯 Lua 服还是 **TXT 主体 + `LuaFunc-0.lua`/`LuaCond-0.lua` 混合服**。
+   - **TXT NPC 脚本文件名必须带 `-<地图号>.txt` 后缀**：`cfg_npclist.xls` 中 `sScript=目录/NPC名`、`sMapName=1` 时，引擎实际加载 `Envir\Market_Def\目录\NPC名-1.txt`；同一 NPC 放多个地图必须分别建 `-0.txt`、`-1.txt`，漏后缀会直接打不开！
+   - **TXT 货币命令与 Lua 不可混用**：TXT 脚本必须用 `MONEY 元宝 + 100` / `CHECKMONEY 元宝 ? 50`（按货币名），切勿在 TXT 里写 Lua/GM 的 `CHANGEMONEY 2 + 100`（会报 `脚本错误2`）。
+   - **TXT `While ... EndWhile` 内禁止直接写 `#IF`/`#ACT`**：循环内条件判断必须拆成独立 `@子标签` 用 `GOTO` 调用；严格个人归属地面刷物品优先用 Lua `gendropitem(..., 4)` 避开 `THROWITEM` 参数 8 锁死本人的坑。
    - 批量修改 `Envir\Data\cfg_*.xls` 时必须先备份，且保持 `.xls`（Excel 97-2003）格式，优先使用内置工具 [xls_tool.py](./scripts/xls_tool.py)。
 
 ---

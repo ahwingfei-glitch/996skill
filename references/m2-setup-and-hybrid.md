@@ -51,3 +51,20 @@
    - **必须先备份**：修改任何 `.xls` 前，先生成带时间戳的备份副本（如 `cfg_equip.xls.bak_YYYYMMDD_HHMMSS`）。
    - **保留 `.xls` 格式**：使用 `xlrd` 读取 + `xlutils.copy` 写回 `.xls`（切勿保存成 `.xlsx` 改后缀，M2 无法识别）。
    - **使用内置工具**：直接运行 [xls_tool.py](../scripts/xls_tool.py) 进行表结构检查、关键词搜索、红线校验与带自动备份的安全修改。
+
+---
+
+## 4. 实服高频踩坑避雷清单（来自生产服实测）
+
+1. **TXT NPC 脚本必须带 `-<地图号>.txt` 后缀**：
+   - `cfg_npclist.xls` 填 `sScript=目录/流派导师`、`sMapName=1` 时，实际文件必须是 `Market_Def\目录\流派导师-1.txt`。缺少 `-地图号` 后缀会导致 NPC 点击无任何反应。
+2. **TXT 脚本与 Lua API 货币命令严禁混用**：
+   - **TXT 脚本**：`MONEY 元宝 + 100`、`MONEY 元宝 - 50`、`CHECKMONEY 元宝 ? 50`（按货币中文名）。
+   - **Lua 脚本**：`changemoney(actor, 2, "+", 100, "原因", true)`、`querymoney(actor, 2)`（按数字 ID）。
+   - 在 TXT 中误写 `CHANGEMONEY 2 + 100` 会直接触发 M2 `脚本错误2`。
+3. **TXT `While ... EndWhile` 内禁止写 `#IF` / `#ACT`**：
+   - `While` 块位于 `#ACT` 内部，直接嵌套 `#IF` 会破坏循环；正确写法是在 `While` 内 `GOTO @子标签`，把 `#IF` / `#ACT` 写在子标签中。
+4. **严格个人归属刷地上物品优先用 Lua `gendropitem(..., 4)`**：
+   - TXT `THROWITEM` 在部分 M2 版本中 `参数8=0` 会把丢弃者本人也锁成不可拾取；通过 `LuaFunc-0.lua` 调用 `gendropitem(mapId, actor, x, y, tbl2json(items), tbl2json(data), range, 4)`（`owner=4` 仅归属自己）最稳妥。
+5. **克隆独立测试服必须修正 3 处硬编码路径**：
+   - 复制 `MirServer3` 到新目录（如 `MirServer3_V2`）后，务必同步替换 `Config.Json`、`DBServer\dbsrc.ini`、`Mir200\!Setup.txt` 中的旧路径，否则启动后仍会误读原版 `Envir\`。
